@@ -512,7 +512,6 @@ header.top .navlinks>a.nav-cta:active {
   function setPreview() {
     if (video.dataset.previewReady || !video.videoWidth) return;
     video.dataset.previewReady = 'true';
-    var originalTime = video.currentTime;
     video.addEventListener('seeked', function capture() {
       try {
         var canvas = document.createElement('canvas');
@@ -523,7 +522,9 @@ header.top .navlinks>a.nav-cta:active {
       } catch (e) {
         /* Retain the browser's default preview if frame capture is unavailable. */
       }
-      video.currentTime = originalTime;
+      /* Reload at the beginning so the poster is shown, but playback still starts at 0. */
+      video.pause();
+      video.load();
     }, { once: true });
     video.currentTime = 7;
   }
