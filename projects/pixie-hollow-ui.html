@@ -153,6 +153,24 @@ section[aria-labelledby="pixie-ui-assets-heading"] .media-card img {
     max-height: 130px;
   }
 }
+
+<style id="pixie-old-ui-comparison-sizing">
+/* Keep the older UI screenshots compact and consistently sized for easier comparison. */
+section[aria-labelledby="old-pixie-ui-heading"] .media-card img {
+  width: 100%;
+  height: 250px;
+  max-height: 250px;
+  padding: 12px;
+  object-fit: contain;
+  background: rgba(0,0,0,.18);
+}
+@media(max-width:650px) {
+  section[aria-labelledby="old-pixie-ui-heading"] .media-card img {
+    height: 220px;
+    max-height: 220px;
+  }
+}
+</style>
 </style>
 
 </head>
