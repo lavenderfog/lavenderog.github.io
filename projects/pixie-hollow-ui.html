@@ -144,7 +144,7 @@ header.top .navlinks>.nav-cta{margin-left:0;white-space:nowrap}
 
 
 
-<section class="media-gallery" aria-label="Project video"><h2>Project demo</h2><p>A walkthrough of the Pixie Hollow UI experience.</p><figure class="media-video"><video id="pixie-demo-video" controls preload="auto" muted playsinline><source src="../Pixiehollowupdateddemo.mp4#t=5" type="video/mp4">Your browser does not support MP4 video.</video><figcaption>Pixie Hollow UI demo</figcaption></figure>
+<section class="media-gallery" aria-label="Project video"><h2>Project demo</h2><p>A walkthrough of the Pixie Hollow UI experience.</p><figure class="media-video"><video id="pixie-demo-video" controls preload="auto" playsinline><source src="../Pixiehollowupdateddemo.mp4" type="video/mp4">Your browser does not support MP4 video.</video><figcaption>Pixie Hollow UI demo</figcaption></figure>
 
 <section class="project-work" aria-labelledby="pixie-contributions">
   <h2 class="section">My contributions</h2>
@@ -286,47 +286,59 @@ header.top .navlinks>.nav-cta{margin-left:0;white-space:nowrap}
 (function () {
   var video = document.getElementById('pixie-demo-video');
   if (!video) return;
-  var startAt = 5;
-  var prepared = false;
+  var previewAt = 2;
+  var preparing = false;
+  var readyToPlay = false;
 
-  function prepareAndPlay() {
-    if (prepared || !video.isConnected) return;
-    prepared = true;
+  function capturePreviewAndPlay() {
+    if (preparing || readyToPlay) return;
+    preparing = true;
     video.pause();
-    var seekToPreview = function () {
-      video.removeEventListener('seeked', seekToPreview);
+
+    function captureFrame() {
       try {
         var canvas = document.createElement('canvas');
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         var context = canvas.getContext('2d');
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        video.setAttribute('poster', canvas.toDataURL('image/jpeg', 0.85));
+        video.setAttribute('poster', canvas.toDataURL('image/jpeg', 0.88));
       } catch (e) {
-        /* The video still starts at the requested preview time if a frame cannot be captured. */
+        /* Keep the browser's default video preview if frame capture is unavailable. */
       }
-      var playAttempt = video.play();
-      if (playAttempt && typeof playAttempt.catch === 'function') {
-        playAttempt.catch(function () {
-          /* Browser autoplay restrictions leave the controls available for manual playback. */
+
+      video.removeEventListener('seeked', captureFrame);
+      video.addEventListener('seeked', startFromBeginning, { once: true });
+      video.currentTime = 0;
+    }
+
+    function startFromBeginning() {
+      readyToPlay = true;
+      preparing = false;
+      video.removeEventListener('seeked', startFromBeginning);
+      var attempt = video.play();
+      if (attempt && typeof attempt.catch === 'function') {
+        attempt.catch(function () {
+          /* Unmuted autoplay may be blocked by browser policy; controls remain usable. */
         });
       }
-    };
-    video.addEventListener('seeked', seekToPreview, { once: true });
-    video.currentTime = startAt;
+    }
+
+    video.addEventListener('seeked', captureFrame, { once: true });
+    video.currentTime = previewAt;
   }
 
   if ('IntersectionObserver' in window) {
     var observer = new IntersectionObserver(function (entries) {
       if (entries.some(function (entry) { return entry.isIntersecting; })) {
         observer.disconnect();
-        if (video.readyState >= 1) prepareAndPlay();
-        else video.addEventListener('loadedmetadata', prepareAndPlay, { once: true });
+        if (video.readyState >= 1) capturePreviewAndPlay();
+        else video.addEventListener('loadedmetadata', capturePreviewAndPlay, { once: true });
       }
     }, { threshold: 0.35 });
     observer.observe(video);
   } else {
-    video.addEventListener('loadedmetadata', prepareAndPlay, { once: true });
+    video.addEventListener('loadedmetadata', capturePreviewAndPlay, { once: true });
   }
 })();
 </script>
