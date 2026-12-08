@@ -284,4 +284,31 @@ header.top .navlinks>.nav-cta{margin-left:0;white-space:nowrap}
 
 
 
+<script id="pixie-project-preview">
+(function () {
+  var video = document.getElementById('pixie-demo-video');
+  if (!video) return;
+  function setPreview() {
+    if (video.dataset.previewReady || !video.videoWidth) return;
+    video.dataset.previewReady = 'true';
+    video.addEventListener('seeked', function capture() {
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        video.setAttribute('poster', canvas.toDataURL('image/jpeg', 0.88));
+      } catch (e) {
+        /* Retain the browser's default preview if frame capture is unavailable. */
+      }
+      /* Reload at the beginning so the poster is shown, but playback still starts at 0. */
+      video.pause();
+      video.load();
+    }, { once: true });
+    video.currentTime = 7;
+  }
+  if (video.readyState >= 2) setPreview();
+  else video.addEventListener('loadeddata', setPreview, { once: true });
+})();
+</script>
 </body></html>
