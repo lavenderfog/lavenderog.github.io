@@ -282,65 +282,6 @@ header.top .navlinks>.nav-cta{margin-left:0;white-space:nowrap}
 </script>
 
 
-<script id="pixie-demo-autoplay">
-(function () {
-  var video = document.getElementById('pixie-demo-video');
-  if (!video) return;
-  var previewAt = 7;
-  var preparing = false;
-  var readyToPlay = false;
 
-  function capturePreviewAndPlay() {
-    if (preparing || readyToPlay) return;
-    preparing = true;
-    video.pause();
-
-    function captureFrame() {
-      try {
-        var canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        var context = canvas.getContext('2d');
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        video.setAttribute('poster', canvas.toDataURL('image/jpeg', 0.88));
-      } catch (e) {
-        /* Keep the browser's default video preview if frame capture is unavailable. */
-      }
-
-      video.removeEventListener('seeked', captureFrame);
-      video.addEventListener('seeked', startFromBeginning, { once: true });
-      video.currentTime = 0;
-    }
-
-    function startFromBeginning() {
-      readyToPlay = true;
-      preparing = false;
-      video.removeEventListener('seeked', startFromBeginning);
-      var attempt = video.play();
-      if (attempt && typeof attempt.catch === 'function') {
-        attempt.catch(function () {
-          /* Unmuted autoplay may be blocked by browser policy; controls remain usable. */
-        });
-      }
-    }
-
-    video.addEventListener('seeked', captureFrame, { once: true });
-    video.currentTime = previewAt;
-  }
-
-  if ('IntersectionObserver' in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      if (entries.some(function (entry) { return entry.isIntersecting; })) {
-        observer.disconnect();
-        if (video.readyState >= 1) capturePreviewAndPlay();
-        else video.addEventListener('loadedmetadata', capturePreviewAndPlay, { once: true });
-      }
-    }, { threshold: 0.35 });
-    observer.observe(video);
-  } else {
-    video.addEventListener('loadedmetadata', capturePreviewAndPlay, { once: true });
-  }
-})();
-</script>
 
 </body></html>
