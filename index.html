@@ -505,4 +505,30 @@ header.top .navlinks>a.nav-cta:active {
   .contact-panel h2{font-size:clamp(1.4rem,6.5vw,1.8rem)!important}
 }
 </style>
+<script id="homepage-pixie-preview">
+(function () {
+  var video = document.querySelector('video[aria-label="Pixie Hollow UI redesign demo"]');
+  if (!video) return;
+  function setPreview() {
+    if (video.dataset.previewReady || !video.videoWidth) return;
+    video.dataset.previewReady = 'true';
+    var originalTime = video.currentTime;
+    video.addEventListener('seeked', function capture() {
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+        video.setAttribute('poster', canvas.toDataURL('image/jpeg', 0.88));
+      } catch (e) {
+        /* Retain the browser's default preview if frame capture is unavailable. */
+      }
+      video.currentTime = originalTime;
+    }, { once: true });
+    video.currentTime = 7;
+  }
+  if (video.readyState >= 2) setPreview();
+  else video.addEventListener('loadeddata', setPreview, { once: true });
+})();
+</script>
 </body></html>
